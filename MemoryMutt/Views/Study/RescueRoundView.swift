@@ -278,6 +278,7 @@ struct RescueRoundView: View {
                                 .clipShape(Circle())
                                 .shadow(color: .red.opacity(0.3), radius: 8, x: 0, y: 4)
                         }
+                        .accessibilityLabel(ReviewRating.incorrect.displayName)
 
                         Button {
                             submit(correct: true)
@@ -290,6 +291,7 @@ struct RescueRoundView: View {
                                 .clipShape(Circle())
                                 .shadow(color: .green.opacity(0.3), radius: 8, x: 0, y: 4)
                         }
+                        .accessibilityLabel(ReviewRating.correct.displayName)
                     }
                 }
                 .padding(.bottom, 30)

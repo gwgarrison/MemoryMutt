@@ -25,6 +25,13 @@
 			remoteGlobalIDString = AA000001000000000000AA06;
 			remoteInfo = MemoryMuttWatch;
 		};
+		EE000001000000000000EE11 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 16BFA2152F45531E00448DD8 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 16BFA21C2F45531E00448DD8;
+			remoteInfo = MemoryMutt;
+		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -45,6 +52,7 @@
 		16BFA21D2F45531E00448DD8 /* MemoryMutt.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MemoryMutt.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		AA000001000000000000AA01 /* MemoryMuttWatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MemoryMuttWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		BB000001000000000000BB01 /* MemoryMuttUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = MemoryMuttUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		EE000001000000000000EE01 /* MemoryMuttTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = MemoryMuttTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -77,6 +85,11 @@
 			path = MemoryMuttUITests;
 			sourceTree = "<group>";
 		};
+		EE000001000000000000EE02 /* MemoryMuttTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = MemoryMuttTests;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -101,6 +114,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		EE000001000000000000EE04 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -109,6 +129,7 @@
 			children = (
 				16BFA21F2F45531E00448DD8 /* MemoryMutt */,
 				AA000001000000000000AA02 /* MemoryMuttWatch */,
+				EE000001000000000000EE02 /* MemoryMuttTests */,
 				BB000001000000000000BB02 /* MemoryMuttUITests */,
 				16BFA21E2F45531E00448DD8 /* Products */,
 			);
@@ -119,6 +140,7 @@
 			children = (
 				16BFA21D2F45531E00448DD8 /* MemoryMutt.app */,
 				AA000001000000000000AA01 /* MemoryMuttWatch.app */,
+				EE000001000000000000EE01 /* MemoryMuttTests.xctest */,
 				BB000001000000000000BB01 /* MemoryMuttUITests.xctest */,
 			);
 			name = Products;
@@ -196,6 +218,29 @@
 			productReference = BB000001000000000000BB01 /* MemoryMuttUITests.xctest */;
 			productType = "com.apple.product-type.bundle.ui-testing";
 		};
+		EE000001000000000000EE06 /* MemoryMuttTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = EE000001000000000000EE09 /* Build configuration list for PBXNativeTarget "MemoryMuttTests" */;
+			buildPhases = (
+				EE000001000000000000EE03 /* Sources */,
+				EE000001000000000000EE04 /* Frameworks */,
+				EE000001000000000000EE05 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				EE000001000000000000EE10 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				EE000001000000000000EE02 /* MemoryMuttTests */,
+			);
+			name = MemoryMuttTests;
+			packageProductDependencies = (
+			);
+			productName = MemoryMuttTests;
+			productReference = EE000001000000000000EE01 /* MemoryMuttTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -213,6 +258,10 @@
 						CreatedOnToolsVersion = 26.2;
 					};
 					BB000001000000000000BB06 = {
+						CreatedOnToolsVersion = 26.2;
+						TestTargetID = 16BFA21C2F45531E00448DD8;
+					};
+					EE000001000000000000EE06 = {
 						CreatedOnToolsVersion = 26.2;
 						TestTargetID = 16BFA21C2F45531E00448DD8;
 					};
@@ -235,6 +284,7 @@
 				16BFA21C2F45531E00448DD8 /* MemoryMutt */,
 				AA000001000000000000AA06 /* MemoryMuttWatch */,
 				BB000001000000000000BB06 /* MemoryMuttUITests */,
+				EE000001000000000000EE06 /* MemoryMuttTests */,
 			);
 		};
 /* End PBXProject section */
@@ -255,6 +305,13 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		BB000001000000000000BB05 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		EE000001000000000000EE05 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -285,6 +342,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		EE000001000000000000EE03 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -297,6 +361,11 @@
 			isa = PBXTargetDependency;
 			target = AA000001000000000000AA06 /* MemoryMuttWatch */;
 			targetProxy = CC000001000000000000CC04 /* PBXContainerItemProxy */;
+		};
+		EE000001000000000000EE10 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 16BFA21C2F45531E00448DD8 /* MemoryMutt */;
+			targetProxy = EE000001000000000000EE11 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -592,6 +661,42 @@
 			};
 			name = Release;
 		};
+		EE000001000000000000EE07 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 7;
+				DEVELOPMENT_TEAM = 36H8T2F3VH;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.21;
+				PRODUCT_BUNDLE_IDENTIFIER = com.manicmutt.MemoryMuttTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/MemoryMutt.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/MemoryMutt";
+			};
+			name = Debug;
+		};
+		EE000001000000000000EE08 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 7;
+				DEVELOPMENT_TEAM = 36H8T2F3VH;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.21;
+				PRODUCT_BUNDLE_IDENTIFIER = com.manicmutt.MemoryMuttTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/MemoryMutt.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/MemoryMutt";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -627,6 +732,15 @@
 			buildConfigurations = (
 				BB000001000000000000BB07 /* Debug */,
 				BB000001000000000000BB08 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		EE000001000000000000EE09 /* Build configuration list for PBXNativeTarget "MemoryMuttTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				EE000001000000000000EE07 /* Debug */,
+				EE000001000000000000EE08 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

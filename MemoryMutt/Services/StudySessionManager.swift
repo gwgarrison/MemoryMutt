@@ -107,11 +107,12 @@ class StudySessionManager: ObservableObject {
         }
         
         // If we don't have enough due/new cards to fill the session,
-        // include learning cards that aren't due yet so the user can still study
+        // include learning cards that aren't due yet so the user can still study.
+        // New cards stay out: topping up with them would bypass the new-card limit.
         if combined.count < cardLimit {
             let selectedIds = Set(combined.map { $0.id })
             let additionalCards = deck.cards
-                .filter { !selectedIds.contains($0.id) && $0.status != .mastered }
+                .filter { !selectedIds.contains($0.id) && $0.status != .mastered && $0.status != .new }
                 .shuffled()
             combined.append(contentsOf: additionalCards.prefix(cardLimit - combined.count))
         }
@@ -366,11 +367,7 @@ class StudySessionManager: ObservableObject {
             if sameDeck.count >= 3 { pool = sameDeck }
         }
         
-        let otherAnswers = pool
-            .map { isReversed ? $0.front : $0.back }
-            .filter { $0 != correctAnswer }
-        
-        let distractors = Array(otherAnswers.shuffled().prefix(3))
+        let distractors = Array(distractorAnswers(for: card, from: pool).shuffled().prefix(3))
         
         // Combine correct answer with distractors and shuffle
         var choices = [correctAnswer] + distractors
@@ -390,11 +387,8 @@ class StudySessionManager: ObservableObject {
             trueFalseIsTrue = true
             trueFalseDisplayedAnswer = correctAnswer
         } else {
-            let distractors = allDeckCards
-                .filter { $0.id != card.id }
-                .map { isReversed ? $0.front : $0.back }
-                .filter { $0 != correctAnswer }
-            if let distractor = distractors.randomElement() {
+            let pool = allDeckCards.filter { $0.id != card.id }
+            if let distractor = distractorAnswers(for: card, from: pool).randomElement() {
                 trueFalseIsTrue = false
                 trueFalseDisplayedAnswer = distractor
             } else {
@@ -403,6 +397,21 @@ class StudySessionManager: ObservableObject {
                 trueFalseDisplayedAnswer = correctAnswer
             }
         }
+    }
+
+    /// Wrong answers for `card`, drawn from `pool`, each listed once.
+    ///
+    /// Vocabulary decks repeat answers ("hand" is the back of three Spanish cards), so a
+    /// distractor is dropped when it matches the correct answer, or when its card shares
+    /// this card's prompt (reversed, both "mano" and "la mano" would be right).
+    func distractorAnswers(for card: Card, from pool: [Card]) -> [String] {
+        let prompt = isReversed ? card.back : card.front
+        let correctAnswer = isReversed ? card.front : card.back
+        var seen: Set<String> = [correctAnswer]
+        return pool
+            .filter { (isReversed ? $0.back : $0.front) != prompt }
+            .map { isReversed ? $0.front : $0.back }
+            .filter { seen.insert($0).inserted }
     }
 
     /// The correct answer for the current card in multiple choice mode

@@ -157,6 +157,7 @@ struct StudySessionView: View {
                         }
                     }
                     .pickerStyle(.menu)
+                    .accessibilityIdentifier("studyModePicker")
                 }
                 .padding()
                 .background(Color(.systemGray6))
@@ -479,6 +480,7 @@ struct StudySessionView: View {
                         .clipShape(Circle())
                         .shadow(color: .red.opacity(0.3), radius: 8, x: 0, y: 4)
                 }
+                .accessibilityLabel(ReviewRating.incorrect.displayName)
                 
                 // Checkmark button - Know it
                 Button {
@@ -492,6 +494,7 @@ struct StudySessionView: View {
                         .clipShape(Circle())
                         .shadow(color: .green.opacity(0.3), radius: 8, x: 0, y: 4)
                 }
+                .accessibilityLabel(ReviewRating.correct.displayName)
             }
             .padding(.horizontal, 20)
         }

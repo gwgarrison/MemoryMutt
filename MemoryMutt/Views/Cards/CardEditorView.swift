@@ -40,8 +40,10 @@ struct CardEditorView: View {
                 }
 
                 Section {
+                    // The title is only a placeholder; once filled, VoiceOver needs a name.
                     TextField("Front (Question)", text: $front, axis: .vertical)
                         .lineLimit(3...8)
+                        .accessibilityLabel("Front (Question)")
                 } header: {
                     Text("Front")
                 } footer: {
@@ -60,6 +62,7 @@ struct CardEditorView: View {
                     } else {
                         TextField("Back (Answer)", text: $back, axis: .vertical)
                             .lineLimit(3...8)
+                            .accessibilityLabel("Back (Answer)")
                     }
                 } header: {
                     Text("Back")
@@ -72,6 +75,7 @@ struct CardEditorView: View {
                 Section {
                     TextField("Hint (optional)", text: $hint, axis: .vertical)
                         .lineLimit(2...4)
+                        .accessibilityLabel("Hint (optional)")
                 } header: {
                     Text("Hint")
                 } footer: {

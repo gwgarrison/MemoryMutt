@@ -69,6 +69,22 @@ class CSVImportService {
             }
         }
         
+        return try importCSV(
+            content: content,
+            deckName: deckName ?? url.deletingPathExtension().lastPathComponent,
+            hasHeader: hasHeader,
+            delimiter: delimiter
+        )
+    }
+
+    /// Create a deck from CSV text. Split out of `importCSV(from:)` so parsing can be
+    /// exercised without a security-scoped file.
+    func importCSV(
+        content: String,
+        deckName: String,
+        hasHeader: Bool = true,
+        delimiter: Character? = nil
+    ) throws -> ImportResult {
         // Auto-detect delimiter if not specified
         let actualDelimiter = delimiter ?? detectDelimiter(in: content)
         
@@ -86,11 +102,8 @@ class CSVImportService {
             throw ImportError.noDataRows
         }
         
-        // Determine deck name
-        let finalDeckName = deckName ?? url.deletingPathExtension().lastPathComponent
-        
         // Create deck
-        let deck = Deck(name: finalDeckName)
+        let deck = Deck(name: deckName)
         modelContext.insert(deck)
         
         var cardsImported = 0

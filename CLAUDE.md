@@ -14,10 +14,18 @@ Or build from command line:
 xcodebuild -scheme MemoryMutt -destination 'platform=iOS Simulator,name=iPhone 16' build
 ```
 
-Run tests:
+Run tests (unit tests, then UI smoke tests on iPhone and iPad, then a watch build):
 ```bash
-xcodebuild -scheme MemoryMutt -destination 'platform=iOS Simulator,name=iPhone 16' test
+fastlane ios test
 ```
+
+Or just the unit tests:
+```bash
+xcodebuild -scheme MemoryMutt -destination 'platform=iOS Simulator,name=iPhone 17 Pro Max' -only-testing:MemoryMuttTests test
+```
+
+- **`MemoryMuttTests/`** — Swift Testing unit tests. Each suite owns a fresh in-memory `TestStore` (`TestSupport.swift`); keep the store alive for the whole test, because reading a SwiftData model after its container is freed crashes the test host.
+- **`MemoryMuttUITests/SmokeTests.swift`** — one real user flow per test. The app is launched with `-UITestEmptyStore` (plus `-UITestSeedDeck` / `-UITestTroubleCard`), which `UITestData` turns into a fresh in-memory store with known content. `ScreenshotTests.swift` is for App Store screenshots only (`fastlane ios screenshots`).
 
 **Requirements:** macOS with Xcode 15+, iOS 17.0+ simulator or device.
 
@@ -44,11 +52,11 @@ The SwiftData schema is configured in `MemoryMuttApp.swift` with cascade deletes
 ### Services (`/MemoryMutt/Services/`)
 
 - **SM2Algorithm.swift**: Stateless SM-2 implementation. `calculateNextReview()` returns updated easeFactor, interval, nextReviewDate, and status. Min ease factor 1.3, default 2.5. Thresholds: learning <21 days, review <60 days, mastered ≥60 days.
-- **StudySessionManager.swift**: `ObservableObject` that owns the active session. Manages card queue, current index, and mode. `startSession()` filters cards by new/review limits; `recordReview()` applies SM2 and persists a `Review` record; `generateChoices()` pulls 3 random distractors from the deck for multiple-choice.
+- **StudySessionManager.swift**: `ObservableObject` that owns the active session. Manages card queue, current index, and mode. `startSession()` filters cards by new/review limits, then tops a short session up with not-yet-due learning cards (never new ones, so the new-card limit holds); `recordReview()` applies SM2 and persists a `Review` record; `generateChoices()` pulls 3 random distractors via `distractorAnswers(for:from:)`, which de-duplicates and skips any card sharing the prompt — vocabulary decks repeat answers, so otherwise a "wrong" option could also be right.
 - **StatisticsService.swift**: `@MainActor` class for analytics. Computes streaks, accuracy, study time, and the activity heatmap. All queries go through SwiftData `ModelContext`.
 - **CSVImportService.swift**: Auto-detects delimiter (comma, semicolon, tab, pipe), handles quoted/escaped fields, supports UTF-8 and ISO Latin-1. Uses security-scoped resource access.
 - **TroubleCardService.swift**: Leech detection. `Card.lapseCount` counts misses on cards that had already been answered correctly; `Card.isTroubleCard` flags a card at 3 lapses, or 1 lapse with <50% accuracy over 4+ reviews (thresholds in `TroubleThresholds`). `completeRescue()` wipes the lapse history and resets easeFactor/interval/status so a rescued card re-graduates instead of staying pinned at the 1.3 ease floor. `backfillLapseCountsIfNeeded()` reconstructs lapse counts from existing `Review` history once, at launch.
-- **StarterDeckService.swift**: Loads bundled CSV files from the app bundle. Starter decks: World Capitals (249), US States (50), US Presidents (47), Spanish (500), French (497).
+- **StarterDeckService.swift**: Loads bundled CSV files from the app bundle. Starter decks: World Capitals (248), US States (50), US Presidents (47), Spanish (499), French (496). Rows are split on bare commas, so bundled CSVs must not need quoting (`StarterDeckTests` enforces this and the advertised counts).
 
 ### Views (`/MemoryMutt/Views/`)
 

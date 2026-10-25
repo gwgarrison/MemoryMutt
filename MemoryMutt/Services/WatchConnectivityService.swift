@@ -9,7 +9,7 @@ final class WatchConnectivityService: NSObject, WCSessionDelegate {
 
     /// WCSession messages are capped at ~64 KB, and a single untouched starter deck is
     /// ~40 KB (new cards are due immediately). Send a wrist-sized batch per deck instead.
-    private static let maxCardsPerDeck = 25
+    static let maxCardsPerDeck = 25
 
     override init() {
         super.init()
@@ -57,14 +57,18 @@ final class WatchConnectivityService: NSObject, WCSessionDelegate {
         let descriptor = FetchDescriptor<Deck>(sortBy: [SortDescriptor(\.name)])
         let decks = (try? context.fetch(descriptor)) ?? []
         NSLog("MMWC phone buildDeckPayload: \(decks.count) decks total")
+        return Self.deckPayload(for: decks)
+    }
 
+    /// The reply sent to the watch: each deck with due cards, capped at a wrist-sized batch.
+    static func deckPayload(for decks: [Deck]) -> [String: Any] {
         let payload: [[String: Any]] = decks.compactMap { deck in
             let due = deck.cards.filter { $0.isDue }
             guard !due.isEmpty else { return nil }
             // Cards already in rotation come before new ones, most overdue first.
             let batch = due.sorted {
                 ($0.status == .new ? 1 : 0, $0.nextReviewDate) < ($1.status == .new ? 1 : 0, $1.nextReviewDate)
-            }.prefix(Self.maxCardsPerDeck)
+            }.prefix(maxCardsPerDeck)
             return [
                 "id": deck.id.uuidString,
                 "name": deck.name,
