@@ -5,7 +5,7 @@ enum StudyMode: String, Codable, CaseIterable {
     case flashcard = "flashcard"
     case multipleChoice = "multipleChoice"
     case matchGame = "matchGame"
-    case hangman = "hangman"
+    case wordSearch = "wordSearch"
     case speedRound = "speedRound"
 
     var displayName: String {
@@ -13,7 +13,7 @@ enum StudyMode: String, Codable, CaseIterable {
         case .flashcard: return "Flashcard"
         case .multipleChoice: return "Multiple Choice"
         case .matchGame: return "Match Game"
-        case .hangman: return "Hangman"
+        case .wordSearch: return "Word Search"
         case .speedRound: return "Speed Round"
         }
     }
@@ -23,7 +23,7 @@ enum StudyMode: String, Codable, CaseIterable {
         case .flashcard: return "rectangle.portrait.on.rectangle.portrait"
         case .multipleChoice: return "list.bullet.circle"
         case .matchGame: return "square.grid.2x2"
-        case .hangman: return "figure.stand"
+        case .wordSearch: return "character.magnify"
         case .speedRound: return "bolt.fill"
         }
     }

@@ -5,7 +5,7 @@ SEVEN WAYS TO STUDY
 • Multiple Choice — pick the right answer from four
 • True / False — is the answer shown correct?
 • Match Game — pair questions with their answers
-• Hangman — spell the answer one letter at a time
+• Word Search — find the answers to a list of clues in one letter grid
 • Speed Round — beat the clock
 • Rescue Round — targeted practice for the cards you keep missing
 

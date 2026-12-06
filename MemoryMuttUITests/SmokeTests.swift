@@ -80,19 +80,16 @@ final class SmokeTests: XCTestCase {
         assertStudiedSomething()
     }
 
-    func testHangmanSession() {
-        startStudying(mode: "Hangman")
-        // Guessing these in order covers every seeded answer, so each round always ends.
-        let letters = "ETONRISHUFVWX".map(String.init)
-        var next = 0
-        finish(timeout: 150) {
-            if app.buttons["Next Card"].exists {
-                app.buttons["Next Card"].tap()
-                next = 0
-            } else if next < letters.count {
-                tapIfPresent(app.buttons[letters[next]])
-                next += 1
-            }
+    func testWordSearchSession() {
+        startStudying(mode: "Word Search")
+        let firstCell = app.descendants(matching: .any)["wordSearch.cell.0.0"].firstMatch
+        XCTAssertTrue(firstCell.waitForExistence(timeout: 5), "Word search grid should appear")
+        XCTAssertTrue(app.descendants(matching: .any)["wordSearch.clue"].firstMatch.exists, "Clues should be listed")
+        // Where words land is random, so end the puzzle through Give Up; the grid
+        // logic itself is covered by WordSearchTests.
+        finish {
+            tapIfPresent(app.buttons["Give Up"])
+            tapIfPresent(app.buttons["Finish"])
         }
         assertStudiedSomething()
     }
