@@ -23,6 +23,8 @@ class StudySessionManager: ObservableObject {
     @Published var isBlitzMode: Bool = false
     @Published var trueFalseDisplayedAnswer: String = ""
     @Published var trueFalseIsTrue: Bool = true
+    /// The session's word search: one grid hiding every queued card's answer.
+    @Published var wordSearchGame: WordSearchGame?
     @Published var rescuePhase: RescuePhase = .recognition
     @Published var rescuedCount: Int = 0
     @Published var rescueTotal: Int = 0
@@ -107,16 +109,22 @@ class StudySessionManager: ObservableObject {
         }
         
         // If we don't have enough due/new cards to fill the session,
-        // include learning cards that aren't due yet so the user can still study
+        // include learning cards that aren't due yet so the user can still study.
+        // New cards stay out: topping up with them would bypass the new-card limit.
         if combined.count < cardLimit {
             let selectedIds = Set(combined.map { $0.id })
             let additionalCards = deck.cards
-                .filter { !selectedIds.contains($0.id) && $0.status != .mastered }
+                .filter { !selectedIds.contains($0.id) && $0.status != .mastered && $0.status != .new }
                 .shuffled()
             combined.append(contentsOf: additionalCards.prefix(cardLimit - combined.count))
         }
         
-        cardQueue = Array(combined.prefix(cardLimit))
+        if mode == .wordSearch {
+            buildWordSearch(from: combined, limit: cardLimit)
+        } else {
+            wordSearchGame = nil
+            cardQueue = Array(combined.prefix(cardLimit))
+        }
         currentCardIndex = 0
         requeuedCounts = [:]
         cardStartTime = Date()
@@ -151,33 +159,9 @@ class StudySessionManager: ObservableObject {
     /// Record a review for the current card
     func recordReview(rating: ReviewRating) {
         guard let card = currentCard, let session = currentSession else { return }
-        
-        // Count a forgotten-again card as a lapse before the review lands
-        TroubleCardService.registerReview(rating, for: card)
-        
-        // Calculate time spent on this card
-        let timeSpent = Int(Date().timeIntervalSince(cardStartTime))
-        
-        // Create review record
-        let review = Review(
-            rating: rating,
-            timeSpent: timeSpent
-        )
-        review.card = card
-        review.session = session
-        
-        // Apply SM-2 algorithm
-        SM2Algorithm.applyReview(to: card, rating: rating)
-        
-        // Update session stats
-        session.cardsStudied += 1
-        if rating.isCorrect {
-            session.correctCount += 1
-        }
-        
-        // Insert review
-        modelContext?.insert(review)
-        
+
+        logReview(rating, for: card, in: session, timeSpent: Int(Date().timeIntervalSince(cardStartTime)))
+
         // Move to next card
         currentCardIndex += 1
         cardStartTime = Date()
@@ -201,6 +185,35 @@ class StudySessionManager: ObservableObject {
         }
     }
     
+    /// Score one card: lapse tracking, a `Review` record, SM-2, and session totals.
+    private func logReview(_ rating: ReviewRating, for card: Card, in session: StudySession, timeSpent: Int) {
+        // Count a forgotten-again card as a lapse before the review lands
+        TroubleCardService.registerReview(rating, for: card)
+
+        let review = Review(rating: rating, timeSpent: timeSpent)
+        review.card = card
+        review.session = session
+        SM2Algorithm.applyReview(to: card, rating: rating)
+
+        session.cardsStudied += 1
+        if rating.isCorrect {
+            session.correctCount += 1
+        }
+        modelContext?.insert(review)
+    }
+
+    /// Score a finished word search: every card whose answer was found is correct,
+    /// every card left unfound when the player gave up is incorrect.
+    func recordWordSearchResults(found: Set<UUID>) {
+        guard let session = currentSession, !cardQueue.isEmpty else { return }
+        let timeSpent = Int(Date().timeIntervalSince(cardStartTime)) / cardQueue.count
+        for card in cardQueue {
+            logReview(found.contains(card.id) ? .correct : .incorrect, for: card, in: session, timeSpent: timeSpent)
+        }
+        currentCardIndex = cardQueue.count
+        endSession()
+    }
+
     /// Record reviews for all cards after completing a match game session.
     /// All cards are marked correct since the user must successfully match every pair to finish.
     func recordMatchGameReviews(correctCount: Int, totalCount: Int) {
@@ -366,11 +379,7 @@ class StudySessionManager: ObservableObject {
             if sameDeck.count >= 3 { pool = sameDeck }
         }
         
-        let otherAnswers = pool
-            .map { isReversed ? $0.front : $0.back }
-            .filter { $0 != correctAnswer }
-        
-        let distractors = Array(otherAnswers.shuffled().prefix(3))
+        let distractors = Array(distractorAnswers(for: card, from: pool).shuffled().prefix(3))
         
         // Combine correct answer with distractors and shuffle
         var choices = [correctAnswer] + distractors
@@ -379,6 +388,49 @@ class StudySessionManager: ObservableObject {
         currentChoices = choices
     }
     
+    /// Pick up to `limit` (and at most 10) cards whose answers can be hidden, build one
+    /// grid for them, and make the cards that fit the session's queue. Cards are skipped
+    /// when their answer can't be searched for or repeats another card's answer or clue —
+    /// vocabulary decks repeat answers, and two clues sharing one word can't both be found.
+    ///
+    /// Numeric answers (US Presidents' "16") are flipped: the number becomes the clue and
+    /// the name the word to find.
+    private func buildWordSearch(from candidates: [Card], limit: Int) {
+        var entries: [WordSearchEntry] = []
+        var words: Set<String> = []
+        var clues: Set<String> = []
+        let maxCards = min(limit, WordSearchPuzzle.maxWords)
+
+        for card in candidates where entries.count < maxCards {
+            let prompt = isReversed ? card.back : card.front
+            let answer = isReversed ? card.front : card.back
+            let flip = Self.isNumeric(answer) && !Self.isNumeric(prompt)
+            let clue = flip ? answer : prompt
+            let shown = flip ? prompt : answer
+            let word = WordSearchPuzzle.searchableForm(of: shown)
+            guard !word.isEmpty, !words.contains(word), !clues.contains(clue) else { continue }
+            words.insert(word)
+            clues.insert(clue)
+            entries.append(WordSearchEntry(cardId: card.id, clue: clue, answer: shown, word: word))
+        }
+
+        guard let puzzle = WordSearchPuzzle.generate(words: entries.map(\.word)) else {
+            wordSearchGame = nil
+            cardQueue = []
+            return
+        }
+        let placed = Set(puzzle.placements.map(\.word))
+        let kept = entries.filter { placed.contains($0.word) }
+        let keptIds = Set(kept.map(\.cardId))
+        wordSearchGame = WordSearchGame(puzzle: puzzle, entries: kept)
+        cardQueue = candidates.filter { keptIds.contains($0.id) }
+    }
+
+    private static func isNumeric(_ text: String) -> Bool {
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        return !trimmed.isEmpty && trimmed.allSatisfy { $0.isNumber || $0 == "." || $0 == "," || $0 == " " }
+    }
+
     /// Generate a true/false scenario for the current card: 50% chance of showing the
     /// correct answer (true), 50% chance of showing a random wrong answer (false).
     func generateTrueFalseScenario() {
@@ -390,11 +442,8 @@ class StudySessionManager: ObservableObject {
             trueFalseIsTrue = true
             trueFalseDisplayedAnswer = correctAnswer
         } else {
-            let distractors = allDeckCards
-                .filter { $0.id != card.id }
-                .map { isReversed ? $0.front : $0.back }
-                .filter { $0 != correctAnswer }
-            if let distractor = distractors.randomElement() {
+            let pool = allDeckCards.filter { $0.id != card.id }
+            if let distractor = distractorAnswers(for: card, from: pool).randomElement() {
                 trueFalseIsTrue = false
                 trueFalseDisplayedAnswer = distractor
             } else {
@@ -403,6 +452,21 @@ class StudySessionManager: ObservableObject {
                 trueFalseDisplayedAnswer = correctAnswer
             }
         }
+    }
+
+    /// Wrong answers for `card`, drawn from `pool`, each listed once.
+    ///
+    /// Vocabulary decks repeat answers ("hand" is the back of three Spanish cards), so a
+    /// distractor is dropped when it matches the correct answer, or when its card shares
+    /// this card's prompt (reversed, both "mano" and "la mano" would be right).
+    func distractorAnswers(for card: Card, from pool: [Card]) -> [String] {
+        let prompt = isReversed ? card.back : card.front
+        let correctAnswer = isReversed ? card.front : card.back
+        var seen: Set<String> = [correctAnswer]
+        return pool
+            .filter { (isReversed ? $0.back : $0.front) != prompt }
+            .map { isReversed ? $0.front : $0.back }
+            .filter { seen.insert($0).inserted }
     }
 
     /// The correct answer for the current card in multiple choice mode
@@ -420,6 +484,7 @@ class StudySessionManager: ObservableObject {
         currentCardIndex = 0
         isSessionActive = false
         currentChoices = []
+        wordSearchGame = nil
         allDeckCards = []
         requeuedCounts = [:]
         timeRemaining = blitzDuration
@@ -434,4 +499,20 @@ class StudySessionManager: ObservableObject {
         rescueTotal = 0
         releasedCount = 0
     }
+}
+
+/// One card in a word search: the clue listed for it, its answer as written on the
+/// card, and the letters hidden in the grid.
+struct WordSearchEntry: Identifiable, Equatable {
+    let cardId: UUID
+    let clue: String
+    let answer: String
+    let word: String
+    var id: UUID { cardId }
+}
+
+/// A session's word search: the grid and the cards hidden in it.
+struct WordSearchGame: Equatable {
+    let puzzle: WordSearchPuzzle
+    let entries: [WordSearchEntry]
 }

@@ -2,7 +2,7 @@
 A screen recording captured on an iPhone running the latest iOS is attached to our reply in App Store Connect. It starts at app launch and shows the typical flow. MemoryMutt has no account registration or login, no user-generated content shared with other users, and no paid content, features, or in-app purchases.
 
 2. PURPOSE AND TARGET AUDIENCE
-MemoryMutt is a flashcard app for students, language learners, and anyone memorizing facts such as vocabulary, geography, history, or exam material. It solves the problem of forgetting what you study: a spaced-repetition scheduler (the SM-2 algorithm) shows each card again just before you are likely to forget it, so study time goes to the cards that need it. Seven study modes (Flashcard, Multiple Choice, True/False, Match Game, Hangman, Speed Round, and a Rescue Round for frequently missed cards) keep practice varied, and statistics track streaks and accuracy. An Apple Watch companion app allows quick review sessions on the wrist.
+MemoryMutt is a flashcard app for students, language learners, and anyone memorizing facts such as vocabulary, geography, history, or exam material. It solves the problem of forgetting what you study: a spaced-repetition scheduler (the SM-2 algorithm) shows each card again just before you are likely to forget it, so study time goes to the cards that need it. Seven study modes (Flashcard, Multiple Choice, True/False, Match Game, Word Search, Speed Round, and a Rescue Round for frequently missed cards) keep practice varied, and statistics track streaks and accuracy. An Apple Watch companion app allows quick review sessions on the wrist.
 
 3. HOW TO ACCESS THE MAIN FEATURES
 No account, login, credentials, or sample files are required.

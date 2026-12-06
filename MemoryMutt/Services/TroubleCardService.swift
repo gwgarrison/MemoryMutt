@@ -7,7 +7,7 @@ import SwiftData
 @MainActor
 enum TroubleCardService {
 
-    private static let backfillKey = "troubleCardsLapseBackfillCompleted"
+    static let backfillKey = "troubleCardsLapseBackfillCompleted"
 
     // MARK: - Queries
 

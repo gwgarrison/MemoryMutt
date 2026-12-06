@@ -35,6 +35,7 @@ struct StudySessionView: View {
     @State private var reverseCards = false
     @State private var studyMode: StudyMode = .flashcard
     @State private var matchCardCount: Int = 5
+    @State private var wordSearchCount: Int = 8
     @State private var hasStarted = false
     @State private var trueFalseFeedback: Bool? = nil
     
@@ -48,6 +49,10 @@ struct StudySessionView: View {
                 } else if sessionManager.isSessionActive {
                     if sessionManager.studyMode == .matchGame {
                         matchGameView
+                    } else if sessionManager.studyMode == .wordSearch, let game = sessionManager.wordSearchGame {
+                        WordSearchView(game: game) { found in
+                            sessionManager.recordWordSearchResults(found: found)
+                        }
                     } else if let card = sessionManager.currentCard {
                         if sessionManager.studyMode == .speedRound {
                             SpeedRoundView(sessionManager: sessionManager, card: card, enableHaptics: enableHaptics) { rating in
@@ -56,8 +61,6 @@ struct StudySessionView: View {
                             .id(card.id)
                         } else if sessionManager.studyMode == .multipleChoice {
                             multipleChoiceCardView(card: card)
-                        } else if sessionManager.studyMode == .hangman {
-                            hangmanCardView(card: card)
                         } else if sessionManager.studyMode == .trueFalse || card.cardType == .trueFalse {
                             trueFalseCardView(card: card)
                         } else {
@@ -85,7 +88,7 @@ struct StudySessionView: View {
                     }
                 }
                 
-                if sessionManager.isSessionActive && sessionManager.studyMode != .matchGame && sessionManager.studyMode != .speedRound && showProgressDuringSession {
+                if sessionManager.isSessionActive && sessionManager.studyMode != .matchGame && sessionManager.studyMode != .speedRound && sessionManager.studyMode != .wordSearch && showProgressDuringSession {
                     ToolbarItem(placement: .principal) {
                         ProgressView(value: sessionManager.progress)
                             .frame(width: 120)
@@ -157,6 +160,7 @@ struct StudySessionView: View {
                         }
                     }
                     .pickerStyle(.menu)
+                    .accessibilityIdentifier("studyModePicker")
                 }
                 .padding()
                 .background(Color(.systemGray6))
@@ -184,7 +188,26 @@ struct StudySessionView: View {
                     .clipShape(RoundedRectangle(cornerRadius: 16))
                 }
                 
-                if studyMode == .matchGame {
+                if studyMode == .wordSearch {
+                    Stepper(value: $wordSearchCount, in: 3...WordSearchPuzzle.maxWords) {
+                        HStack(spacing: 12) {
+                            Image(systemName: "character.magnify")
+                                .font(.title3)
+                                .foregroundStyle(Color.accentColor)
+
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("Words to Find")
+                                    .font(.headline)
+                                Text("\(min(wordSearchCount, remainingCardsToday)) words in one puzzle")
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            }
+                        }
+                    }
+                    .padding()
+                    .background(Color(.systemGray6))
+                    .clipShape(RoundedRectangle(cornerRadius: 16))
+                } else if studyMode == .matchGame {
                     // Match pairs stepper (max 7)
                     Stepper(value: $matchCardCount, in: 2...7) {
                         HStack(spacing: 12) {
@@ -242,7 +265,11 @@ struct StudySessionView: View {
             
             Button {
                 sessionManager.setModelContext(modelContext)
-                let requestedLimit = studyMode == .matchGame ? min(matchCardCount, deck.cards.count) : sessionCardCount
+                let requestedLimit = switch studyMode {
+                case .matchGame: min(matchCardCount, deck.cards.count)
+                case .wordSearch: wordSearchCount
+                default: sessionCardCount
+                }
                 let limit = (studyMode == .matchGame || studyMode == .speedRound) ? requestedLimit : min(requestedLimit, remainingCardsToday)
                 sessionManager.startSession(deck: deck, cardLimit: limit, newCardsLimit: newCardsPerDay, reversed: reverseCards, mode: studyMode, reviewOrder: reviewOrder)
                 hasStarted = true
@@ -268,7 +295,7 @@ struct StudySessionView: View {
         case .flashcard: return "Flip cards to reveal answers"
         case .multipleChoice: return "Pick from 4 answer choices"
         case .matchGame: return "Match questions to answers"
-        case .hangman: return "Guess the answer letter by letter"
+        case .wordSearch: return "Find every answer hidden in one letter grid"
         case .speedRound: return "60 seconds, answer as many as you can"
         case .trueFalse: return "Tap True or False for each statement"
         case .rescue: return "Rebuild the cards you keep forgetting"
@@ -281,24 +308,6 @@ struct StudySessionView: View {
         }
     }
     
-    @ViewBuilder
-    private func hangmanCardView(card: Card) -> some View {
-        let rawQuestion = sessionManager.isReversed ? card.back : card.front
-        let rawAnswer = sessionManager.isReversed ? card.front : card.back
-
-        // If the answer is a number, use the name (question side) as the word to guess
-        // and the number as the clue
-        let isNumeric = rawAnswer.trimmingCharacters(in: .whitespacesAndNewlines)
-            .allSatisfy { $0.isNumber || $0 == "." || $0 == "," || $0 == " " }
-        let questionText = isNumeric ? rawAnswer : rawQuestion
-        let answer = isNumeric ? rawQuestion : rawAnswer
-
-        HangmanView(questionText: questionText, answer: answer) { wasCorrect in
-            sessionManager.recordReview(rating: wasCorrect ? .correct : .incorrect)
-        }
-        .id(card.id)
-    }
-
     @ViewBuilder
     private func multipleChoiceCardView(card: Card) -> some View {
         let questionText = sessionManager.isReversed ? card.back : card.front
@@ -479,6 +488,7 @@ struct StudySessionView: View {
                         .clipShape(Circle())
                         .shadow(color: .red.opacity(0.3), radius: 8, x: 0, y: 4)
                 }
+                .accessibilityLabel(ReviewRating.incorrect.displayName)
                 
                 // Checkmark button - Know it
                 Button {
@@ -492,6 +502,7 @@ struct StudySessionView: View {
                         .clipShape(Circle())
                         .shadow(color: .green.opacity(0.3), radius: 8, x: 0, y: 4)
                 }
+                .accessibilityLabel(ReviewRating.correct.displayName)
             }
             .padding(.horizontal, 20)
         }

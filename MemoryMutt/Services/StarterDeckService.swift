@@ -23,7 +23,7 @@ class StarterDeckService {
             icon: "globe",
             color: "blue",
             csvFileName: "world_capitals",
-            cardCount: 249,
+            cardCount: 248,
             tags: ["Geography"]
         ),
         StarterDeckInfo(
@@ -49,11 +49,11 @@ class StarterDeckService {
         StarterDeckInfo(
             id: "spanish",
             name: "Spanish Vocabulary",
-            description: "500 most common Spanish words and their English translations",
+            description: "The most common Spanish words and their English translations",
             icon: "character.book.closed.fill",
             color: "orange",
             csvFileName: "spanish",
-            cardCount: 500,
+            cardCount: 499,
             tags: ["Language", "Spanish"]
         ),
         StarterDeckInfo(
@@ -63,7 +63,7 @@ class StarterDeckService {
             icon: "character.book.closed.fill",
             color: "cyan",
             csvFileName: "french",
-            cardCount: 497,
+            cardCount: 496,
             tags: ["Language", "French"]
         )
     ]

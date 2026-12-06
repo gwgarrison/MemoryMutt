@@ -54,6 +54,7 @@ struct StarterDecksView: View {
                                 .foregroundStyle(.white)
                                 .clipShape(Capsule())
                         }
+                        .accessibilityIdentifier("starterDeck.add.\(info.id)")
                     }
                 }
                 .padding(12)

@@ -30,6 +30,18 @@ struct MemoryMuttApp: App {
                 fatalError("Could not create screenshot ModelContainer: \(error)")
             }
         }
+        // UI smoke tests start from a first launch in a throwaway store.
+        if UITestData.isActive {
+            let configuration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)
+            do {
+                let container = try ModelContainer(for: schema, configurations: [configuration])
+                UITestData.prepare(container.mainContext)
+                WatchConnectivityService.shared.configure(with: container.mainContext)
+                return container
+            } catch {
+                fatalError("Could not create UI test ModelContainer: \(error)")
+            }
+        }
         #endif
 
         // Pin the store to the app sandbox, where every release through 1.20 kept it.

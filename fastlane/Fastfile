@@ -24,6 +24,26 @@ platform :ios do
     )
   end
 
+  desc "Full pre-release check: unit tests, UI smoke tests on iPhone and iPad, watch build"
+  lane :test do
+    devices = ["iPhone 17 Pro Max", "iPad Pro 13-inch (M5)"]
+
+    # Unit tests: SM-2, trouble cards, CSV, starter decks, sessions, stats, watch payload.
+    scan(scheme: SCHEME, devices: devices, only_testing: ["MemoryMuttTests"],
+         output_directory: "fastlane/test_output/unit")
+
+    # One real user flow per test, each on a fresh in-memory store (see UITestData).
+    # Serial: UI tests on cloned simulators fight over the keyboard and orientation.
+    scan(scheme: "MemoryMuttUITests", devices: devices, only_testing: ["MemoryMuttUITests/SmokeTests"],
+         disable_concurrent_testing: true, xcargs: "-parallel-testing-enabled NO",
+         output_directory: "fastlane/test_output/smoke")
+
+    # The watch app has no tests of its own yet; at least prove it still compiles.
+    root = File.expand_path("..", __dir__)
+    sh("xcodebuild -project '#{root}/#{XCODEPROJ}' -scheme MemoryMuttWatch " \
+       "-destination 'generic/platform=watchOS Simulator' build -quiet")
+  end
+
   desc "Compile the app without signing — a fast sanity check before a real build"
   lane :build do
     gym(
